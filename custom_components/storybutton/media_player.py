@@ -1,6 +1,7 @@
 """Platform for Storybutton integration."""
 
 import logging
+from typing import Any
 
 from homeassistant.components.media_player import (
     MediaPlayerEntity,
@@ -41,21 +42,25 @@ def _build_device_info(
     Identity/metadata come from device.xml; the real network MAC (for the
     registry connection) comes from DHCP discovery and is stored on the entry.
     """
-    info = DeviceInfo(
-        identifiers={(DOMAIN, identifier)},
-        name=name,
-        manufacturer="Storybutton",
-    )
+    # Optional fields are left out rather than passed as None: None would clear
+    # what the registry already holds, e.g. when device.xml is unreachable.
+    # Collected in a plain dict because DeviceInfo is a TypedDict before HA 2026.11
+    # and a dataclass from then on; only construction works on both.
+    fields: dict[str, Any] = {
+        "identifiers": {(DOMAIN, identifier)},
+        "name": name,
+        "manufacturer": "Storybutton",
+    }
     if mac:
-        info["connections"] = {(CONNECTION_NETWORK_MAC, mac)}
+        fields["connections"] = {(CONNECTION_NETWORK_MAC, mac)}
     if desc:
         if desc.manufacturer:
-            info["manufacturer"] = desc.manufacturer
+            fields["manufacturer"] = desc.manufacturer
         if desc.model:
-            info["model"] = desc.model
+            fields["model"] = desc.model
         if desc.sw_version:
-            info["sw_version"] = desc.sw_version
-    return info
+            fields["sw_version"] = desc.sw_version
+    return DeviceInfo(**fields)
 
 
 async def async_setup_platform(

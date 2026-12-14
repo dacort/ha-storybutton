@@ -104,11 +104,16 @@ async def test_migration_renames_device_in_place(
 
     dev_reg = dr.async_get(hass)
     # The same device row is reused, now keyed by the UDN.
-    migrated = dev_reg.async_get_device(identifiers={(DOMAIN, device_description.udn)})
+    migrated = dev_reg.async_get_device_by_identifier(
+        (DOMAIN, device_description.udn), entry.entry_id
+    )
     assert migrated is not None
     assert migrated.id == device_id
     # No orphaned device left behind under the legacy entry_id.
-    assert dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)}) is None
+    assert (
+        dev_reg.async_get_device_by_identifier((DOMAIN, entry.entry_id), entry.entry_id)
+        is None
+    )
     # Exactly one device remains for the entry.
     assert len(dr.async_entries_for_config_entry(dev_reg, entry.entry_id)) == 1
 
@@ -136,11 +141,11 @@ async def test_migration_device_rename_skips_on_collision(
         assert await async_migrate_entry(hass, entry) is True
 
     # Both devices remain; the legacy one keeps its identifier.
-    assert dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)}).id == (
-        legacy.id
-    )
-    assert dev_reg.async_get_device(
-        identifiers={(DOMAIN, device_description.udn)}
+    assert dev_reg.async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    ).id == (legacy.id)
+    assert dev_reg.async_get_device_by_identifier(
+        (DOMAIN, device_description.udn), entry.entry_id
     ).id == (live.id)
 
 

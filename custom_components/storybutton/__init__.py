@@ -95,9 +95,11 @@ async def _async_backfill_identity(
     if udn == entry.entry_id:
         return  # nothing to migrate — identity is already the entry_id
     dev_reg = dr.async_get(hass)
-    if dev_reg.async_get_device(identifiers={(DOMAIN, udn)}) is not None:
+    if dev_reg.async_get_device_by_identifier((DOMAIN, udn), entry.entry_id):
         return  # a device already owns the target identity; don't collide
-    old_device = dev_reg.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    old_device = dev_reg.async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
     if old_device is None:
         return  # no legacy device to migrate
     _LOGGER.debug(

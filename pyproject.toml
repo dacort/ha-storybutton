@@ -11,9 +11,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.3.4",
-    "homeassistant==2026.6.4",
+    "homeassistant==2026.8.3",
     "defusedxml",
-    "pytest-homeassistant-custom-component==0.13.340",
+    "pytest-homeassistant-custom-component==0.13.357",
 ]
 
 [tool.pytest.ini_options]

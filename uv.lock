@@ -8,10 +8,10 @@ overrides = [
     { name = "lxml", specifier = ">=6.0" },
     { name = "mashumaro", specifier = ">=3.22" },
     { name = "pillow", specifier = ">=13.0.0" },
-    { name = "pyobjc-core", specifier = ">=12" },
-    { name = "pyobjc-framework-cocoa", specifier = ">=12" },
-    { name = "pyobjc-framework-corebluetooth", specifier = ">=12" },
-    { name = "pyobjc-framework-libdispatch", specifier = ">=12" },
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'", specifier = ">=12" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=12" },
+    { name = "pyobjc-framework-corebluetooth", marker = "sys_platform == 'darwin'", specifier = ">=12" },
+    { name = "pyobjc-framework-libdispatch", marker = "sys_platform == 'darwin'", specifier = ">=12" },
 ]
 build-constraints = [{ name = "setuptools", specifier = "<81" }]
 
@@ -452,9 +452,9 @@ version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dbus-fast", marker = "sys_platform == 'linux'" },
-    { name = "pyobjc-core" },
-    { name = "pyobjc-framework-corebluetooth" },
-    { name = "pyobjc-framework-libdispatch" },
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-corebluetooth", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-libdispatch", marker = "sys_platform == 'darwin'" },
     { name = "winrt-runtime", marker = "sys_platform == 'win32'" },
     { name = "winrt-windows-devices-bluetooth", marker = "sys_platform == 'win32'" },
     { name = "winrt-windows-devices-bluetooth-advertisement", marker = "sys_platform == 'win32'" },

@@ -28,13 +28,14 @@ asyncio_mode = "auto"
 build-constraint-dependencies = ["setuptools<81"]
 # upnpclient drags in an ancient lxml (4.9.x), and bleak pins pyobjc 10.x;
 # neither compiles against the Python 3.14 C API. Force modern versions that
-# ship cp314 wheels.
+# ship cp314 wheels. Overrides replace the original requirement wholesale,
+# so the pyobjc lines must restate bleak's darwin-only marker.
 override-dependencies = [
     "lxml>=6.0",
-    "pyobjc-core>=12",
-    "pyobjc-framework-cocoa>=12",
-    "pyobjc-framework-libdispatch>=12",
-    "pyobjc-framework-corebluetooth>=12",
+    "pyobjc-core>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-cocoa>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-libdispatch>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-corebluetooth>=12; sys_platform == 'darwin'",
     # mashumaro 3.15 mis-compiles Union[str, list[str]] on Python 3.14
     # (breaks webrtc_models import); 3.2x fixes it and stays within ~=3.13.
     "mashumaro>=3.22",

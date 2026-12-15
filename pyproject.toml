@@ -11,9 +11,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8.3.4",
-    "homeassistant==2026.8.3",
+    "homeassistant==2026.10.4",
     "defusedxml",
-    "pytest-homeassistant-custom-component==0.13.357",
+    "pytest-homeassistant-custom-component==0.13.375",
 ]
 
 [tool.pytest.ini_options]
@@ -28,17 +28,22 @@ asyncio_mode = "auto"
 build-constraint-dependencies = ["setuptools<81"]
 # upnpclient drags in an ancient lxml (4.9.x), and bleak pins pyobjc 10.x;
 # neither compiles against the Python 3.14 C API. Force modern versions that
-# ship cp314 wheels.
+# ship cp314 wheels. Overrides replace the original requirement wholesale,
+# so the pyobjc lines must restate bleak's darwin-only marker.
 override-dependencies = [
     "lxml>=6.0",
-    "pyobjc-core>=12",
-    "pyobjc-framework-cocoa>=12",
-    "pyobjc-framework-libdispatch>=12",
-    "pyobjc-framework-corebluetooth>=12",
+    "pyobjc-core>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-cocoa>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-libdispatch>=12; sys_platform == 'darwin'",
+    "pyobjc-framework-corebluetooth>=12; sys_platform == 'darwin'",
     # mashumaro 3.15 mis-compiles Union[str, list[str]] on Python 3.14
     # (breaks webrtc_models import); 3.2x fixes it and stays within ~=3.13.
     "mashumaro>=3.22",
     # httpcore 1.0.7 (via respx, a phcc test dep) trips on typing.Union under
     # Python 3.14; 1.0.9 fixes the import.
     "httpcore>=1.0.9",
+    # The newest pytest-homeassistant-custom-component pins HA 2026.10.x, whose
+    # Pillow==12.3.0 pin carries many CVEs. HA 2026.12 itself ships Pillow 13, so
+    # drop this once phcc catches up to 2026.12+.
+    "pillow>=13.0.0",
 ]
